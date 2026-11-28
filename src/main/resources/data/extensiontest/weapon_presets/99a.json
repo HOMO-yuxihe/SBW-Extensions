@@ -20,7 +20,8 @@
                 "name": "125MM APFSDS",
                 "Override": {
                     "Damage": 800,
-                    "Velocity": 50
+                    "Velocity": 50,
+                    "AmmoType": ["superbwarfare:large_ap_shell"],
                 }
             }
         ]
