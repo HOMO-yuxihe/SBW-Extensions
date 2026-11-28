@@ -98,7 +98,7 @@ public class WeaponPresetCommand {
 
             // 7. 反馈
             source.sendSuccess(() -> Component.literal(
-                    "已为载具 " + vehicleId + " 的 " + slot + " 槽位应用预设: " + selected.getName()
+                    "已为载具 " + vehicleId + " 的 " + slot + " 槽位应用预设: ").append(Component.translatable(selected.getName())
             ), true);
             return Command.SINGLE_SUCCESS;
 

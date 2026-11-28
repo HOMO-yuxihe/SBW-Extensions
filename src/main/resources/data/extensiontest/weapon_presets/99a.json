@@ -3,11 +3,12 @@
     "Weapons": {
         "Cannon": [
             {
-                "name": "125mm Cannon"
+                "name": "weaponpreset.extensiontest.default.99a.cannon"
             },
             {
-                "name": "Gun-launched Missile",
+                "name": "weaponpreset.extensiontest.gun_launched_missile",
                 "Override": {
+                    "Name": "weaponpreset.extensiontest.gun_launched_missile",
                     "Damage": 500,
                     "Projectile": "extensiontest:radar_missile",
                     "Velocity": 1,
@@ -17,11 +18,13 @@
                 }
             },
             {
-                "name": "125MM APFSDS",
+                "name": "weaponpreset.extensiontest.cannon.125.apfsds",
                 "Override": {
+                    "Name": "weaponpreset.extensiontest.cannon.125.apfsds",
                     "Damage": 800,
                     "Velocity": 50,
                     "AmmoType": ["superbwarfare:large_ap_shell"],
+                    "Icon": "extensiontest:textures/overlay/vehicle/weapon/icons/apfsds.png"
                 }
             }
         ]

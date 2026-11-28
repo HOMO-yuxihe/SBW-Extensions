@@ -5,5 +5,9 @@
   "key.categories.extensiontest": "扩展测试",
   "tips.extensiontest.second_skill.repair": "修理就绪",
   "tips.extensiontest.second_skill.defense": "主动防御就绪",
-  "tips.extensiontest.second_skill.reloading": "第二技能冷却 %.1f 秒 [%s]"
+  "tips.extensiontest.second_skill.reloading": "第二技能冷却 %.1f 秒 [%s]",
+
+  "weaponpreset.extensiontest.default.99a.cannon": "ZTZ-99A 的默认主炮配置",
+  "weaponpreset.extensiontest.gun_launched_missile": "炮射导弹",
+  "weaponpreset.extensiontest.cannon.125.apfsds": "125mm 尾翼稳定脱壳穿甲弹"
 }
