@@ -27,6 +27,41 @@
                     "Icon": "extensiontest:textures/overlay/vehicle/weapon/icons/apfsds.png"
                 }
             }
+        ],
+        "PassengerMachineGun": [
+            {
+                "name": "weaponpreset.extensiontest.default.99a.machinegun"
+            },
+            {
+                "name": "weaponpreset.extensiontest.grapeshot.40",
+                "Override": {
+                    "Name": "weaponpreset.extensiontest.grapeshot.40",
+                    "Damage": 10,
+                    "Magazine": 1,
+                    "EmptyReloadTime": 30,
+                    "Projectile": "superbwarfare:grapeshot",
+                    "Spread": 2,
+                    "ProjectileAmount": 10,
+                    "AmmoType": ["superbwarfare:large_shell_gs"],
+                    "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/grape_shell.png"
+                }
+            },
+            {
+                "name": "weaponpreset.extensiontest.grenade.40",
+                "Override": {
+                    "Name": "weaponpreset.extensiontest.grenade.40",
+                    "Damage": 10,
+                    "ExplosionDamage": 60,
+                    "ExplosionRadius": 7,
+                    "Magazine": 8,
+                    "EmptyReloadTime": 50,
+                    "RPM": 180,
+                    "Velocity": 3,
+                    "Projectile": "superbwarfare:small_cannon_shell",
+                    "AmmoType": ["superbwarfare:small_shell_he"],
+                    "Icon": "superbwarfare:textures/overlay/vehicle/weapon/icons/cannon_40mm_he.png"
+                }
+            }
         ]
     }
 }

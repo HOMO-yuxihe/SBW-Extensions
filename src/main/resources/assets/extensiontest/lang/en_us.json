@@ -9,5 +9,7 @@
 
   "weaponpreset.extensiontest.default.99a.cannon": "The default preset cannon of ZTZ-99A",
   "weaponpreset.extensiontest.gun_launched_missile": "Gun-launched Missile",
-  "weaponpreset.extensiontest.cannon.125.apfsds": "125mm APFSDS"
+  "weaponpreset.extensiontest.cannon.125.apfsds": "125mm APFSDS",
+  "weaponpreset.extensiontest.grapeshot.40": "40mm Grapeshot",
+  "weaponpreset.extensiontest.grenade.40": "40mm Grenade"
 }

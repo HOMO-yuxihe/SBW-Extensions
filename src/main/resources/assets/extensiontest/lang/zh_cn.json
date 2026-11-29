@@ -9,5 +9,7 @@
 
   "weaponpreset.extensiontest.default.99a.cannon": "ZTZ-99A 的默认主炮配置",
   "weaponpreset.extensiontest.gun_launched_missile": "炮射导弹",
-  "weaponpreset.extensiontest.cannon.125.apfsds": "125mm 尾翼稳定脱壳穿甲弹"
+  "weaponpreset.extensiontest.cannon.125.apfsds": "125mm 尾翼稳定脱壳穿甲弹",
+  "weaponpreset.extensiontest.grapeshot.40": "40mm 霰弹",
+  "weaponpreset.extensiontest.grenade.40": "40mm 榴弹"
 }
