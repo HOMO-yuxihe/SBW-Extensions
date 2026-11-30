@@ -9,7 +9,7 @@ public final class SecondSkillConstants {
     public static final short SECOND_SKILL_BIT = 512;
 
     /** 技能冷却（tick）。20 tick = 1 秒。 */
-    public static final int COOLDOWN_TICKS = 200;
+    public static final int COOLDOWN_TICKS = 300;
 
     /** 修理持续事件 */
     public static final int REPAIR_DURATION = 100;
