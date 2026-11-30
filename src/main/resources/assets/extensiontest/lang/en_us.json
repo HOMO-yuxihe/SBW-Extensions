@@ -5,5 +5,5 @@
   "key.categories.extensiontest": "Extension Test",
   "tips.extensiontest.second_skill.repair": "Repair Ready",
   "tips.extensiontest.second_skill.defense": "Active Defense Ready",
-  "tips.extensiontest.second_skill.reloading": "Second skill cooldown %.1fs [%s]"
+  "tips.extensiontest.second_skill.reloading": " Cooldown %.1fs [%s]"
 }
