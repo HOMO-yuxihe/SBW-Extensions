@@ -9,7 +9,7 @@
   ],
   "client": [
     "ClientEventHandlerMixin",
-    "VehicleMainWeaponHudOverlayMixin"
+    "DecoyOverlayHelperMixin"
   ],
   "injectors": {
     "defaultRequire": 1
