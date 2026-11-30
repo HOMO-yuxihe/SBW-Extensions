@@ -180,18 +180,18 @@ public final class SecondSkillOverlayHelper {
         ISecondSkillVehicle ext = (ISecondSkillVehicle) vehicle;
         int cooldown = ext.extensiontest$getSecondSkillCooldown();
         String keyName = ModSecondSkillKeys.SECOND_SKILL.getKey().getDisplayName().getString();
-
-        if (cooldown > 0) {
-            return Component.translatable(
-                    "tips.extensiontest.second_skill.reloading",
-                    (int)ceil(cooldown / 20.0F),
-                    keyName
-            );
-        }
         String type = vehicle.getPersistentData().getString(SecondSkillConstants.NBT_SKILL_TYPE);
         String nameKey = SecondSkillConstants.SKILL_DEFENSE.equalsIgnoreCase(type)
                 ? "tips.extensiontest.second_skill.defense"
                 : "tips.extensiontest.second_skill.repair";
+
+        if (cooldown > 0) {
+            return Component.translatable(nameKey).append(Component.translatable(
+                    "tips.extensiontest.second_skill.reloading",
+                    (int)ceil(cooldown / 20.0F),
+                    keyName
+            ));
+        }
         return Component.translatable(nameKey).append(Component.literal(" [" + keyName + "]"));
     }
 }
