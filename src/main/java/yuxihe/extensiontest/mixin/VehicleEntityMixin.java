@@ -47,18 +47,28 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     @Unique
     private boolean extensiontest$secondSkillPrevInput = false;
 
+    /** 持续修理的剩余 tick，仅服务端使用；由 repair 技能初始化，与技能冷却解耦。 */
+    @Unique
+    private int extensiontest$repairRemaining = 0;
+
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void extensiontest$defineSyncedData(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
         self.getEntityData().define(DATA_SECOND_SKILL_CD, 0);
     }
 
-    // 使用修理技能后修理时长内每刻触发
-    private void repairTick(VehicleEntity vehicle){
+    // 使用修理技能后修理时长内每刻触发；满血时跳过，避免无谓的同步
+    @Unique
+    private void extensiontest$repairTick(VehicleEntity vehicle) {
+        float current = vehicle.getHealth();
+        float max = vehicle.getMaxHealth();
+        if (current >= max) {
+            return;
+        }
         vehicle.setHealth(Mth.clamp(
-                vehicle.getHealth() + SecondSkillConstants.REPAIR_AMOUNT,
+                current + SecondSkillConstants.REPAIR_AMOUNT,
                 0.0F,
-                vehicle.getMaxHealth()));
+                max));
     }
 
     // ---------------------------------------------------------------------
@@ -87,9 +97,12 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
         int cooldown = this.extensiontest$getSecondSkillCooldown();
         if (cooldown > 0) {
             this.extensiontest$setSecondSkillCooldown(cooldown - 1);
+        }
 
-            // 按下修理后一段时间内持续修理
-            if(cooldown >= SecondSkillConstants.COOLDOWN_TICKS - SecondSkillConstants.REPAIR_DURATION)repairTick(self);
+        // 持续修理：只由 repair 技能初始化，与冷却解耦，防御技能不会误触发回血
+        if (this.extensiontest$repairRemaining > 0) {
+            this.extensiontest$repairRemaining--;
+            this.extensiontest$repairTick(self);
         }
 
         boolean down = this.extensiontest$getSecondSkillInput();
@@ -114,9 +127,11 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     private void extensiontest$executeSecondSkill(VehicleEntity vehicle) {
         String type = vehicle.getPersistentData().getString(SecondSkillConstants.NBT_SKILL_TYPE);
         if (SecondSkillConstants.SKILL_DEFENSE.equalsIgnoreCase(type)) {
+            this.extensiontest$repairRemaining = 0;
             extensiontest$activeDefense(vehicle);
         } else {
             extensiontest$repair(vehicle);
+            this.extensiontest$repairRemaining = SecondSkillConstants.REPAIR_DURATION;
         }
     }
 
