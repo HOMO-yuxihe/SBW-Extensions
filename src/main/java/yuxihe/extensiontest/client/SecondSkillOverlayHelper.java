@@ -12,7 +12,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import yuxihe.extensiontest.init.ModSecondSkillKeys;
 import yuxihe.extensiontest.skill.ISecondSkillVehicle;
-import yuxihe.extensiontest.skill.SecondSkillConstants;
 
 import static java.lang.Math.ceil;
 
@@ -180,8 +179,8 @@ public final class SecondSkillOverlayHelper {
         ISecondSkillVehicle ext = (ISecondSkillVehicle) vehicle;
         int cooldown = ext.extensiontest$getSecondSkillCooldown();
         String keyName = ModSecondSkillKeys.SECOND_SKILL.getKey().getDisplayName().getString();
-        String type = vehicle.getPersistentData().getString(SecondSkillConstants.NBT_SKILL_TYPE);
-        String nameKey = SecondSkillConstants.SKILL_DEFENSE.equalsIgnoreCase(type)
+        boolean defense = ext.extensiontest$getSecondSkillType() == 1;
+        String nameKey = defense
                 ? "tips.extensiontest.second_skill.defense"
                 : "tips.extensiontest.second_skill.repair";
 

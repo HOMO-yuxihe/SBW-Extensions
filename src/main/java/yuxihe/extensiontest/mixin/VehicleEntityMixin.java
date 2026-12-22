@@ -40,6 +40,15 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     private static final EntityDataAccessor<Integer> DATA_SECOND_SKILL_CD =
             SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
 
+    /**
+     * 第二技能类型的同步镜像：0=repair，1=defense。
+     * 服务端把持久 NBT 中的 SecondSkillType 镜像到这里，客户端 HUD 只读这个同步字段，
+     * 因为 getPersistentData() 不会随 spawn/data 包同步到客户端。
+     */
+    @Unique
+    private static final EntityDataAccessor<Byte> DATA_SECOND_SKILL_TYPE =
+            SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BYTE);
+
     /** 按键下降/上升沿检测用的上一帧状态，仅服务端使用。 */
     @Unique
     private boolean extensiontest$secondSkillInput = false;
@@ -55,6 +64,7 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     private void extensiontest$defineSyncedData(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
         self.getEntityData().define(DATA_SECOND_SKILL_CD, 0);
+        self.getEntityData().define(DATA_SECOND_SKILL_TYPE, (byte) 0);
     }
 
     // 使用修理技能后修理时长内每刻触发；满血时跳过，避免无谓的同步
@@ -91,6 +101,15 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
         // 只在服务端执行技能（权威侧），客户端仍会更新冷却显示用的同步值。
         if (selfEntity.level().isClientSide) {
             return;
+        }
+
+        // 把持久 NBT 的技能类型镜像到同步字段，让客户端 HUD 能读到正确类型。
+        // 只在值变化时写入，避免每 tick 都产生同步包。
+        byte typeByte = SecondSkillConstants.SKILL_DEFENSE.equalsIgnoreCase(
+                self.getPersistentData().getString(SecondSkillConstants.NBT_SKILL_TYPE))
+                ? (byte) 1 : (byte) 0;
+        if (((Entity) (Object) this).getEntityData().get(DATA_SECOND_SKILL_TYPE) != typeByte) {
+            ((Entity) (Object) this).getEntityData().set(DATA_SECOND_SKILL_TYPE, typeByte);
         }
 
         // 冷却递减
@@ -182,6 +201,11 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     @Override
     public void extensiontest$setSecondSkillInput(boolean value) {
         this.extensiontest$secondSkillInput = value;
+    }
+
+    @Override
+    public byte extensiontest$getSecondSkillType() {
+        return ((Entity) (Object) this).getEntityData().get(DATA_SECOND_SKILL_TYPE);
     }
 
     @Override

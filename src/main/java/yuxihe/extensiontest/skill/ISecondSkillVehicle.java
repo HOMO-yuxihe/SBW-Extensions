@@ -20,4 +20,7 @@ public interface ISecondSkillVehicle {
     int extensiontest$getSecondSkillCooldown();
 
     void extensiontest$setSecondSkillCooldown(int ticks);
+
+    /** 第二技能类型：0=repair，1=defense。由服务端持久 NBT 镜像到同步 EntityData。 */
+    byte extensiontest$getSecondSkillType();
 }
