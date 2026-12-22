@@ -22,10 +22,9 @@ import net.minecraft.world.entity.animal.Pig
 import net.minecraft.world.entity.boss.EnderDragonPart
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 import net.minecraft.world.item.Item
-import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
-import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
+import yuxihe.extensiontest.util.LineOfSightUtil
 import kotlin.math.max
 
 
@@ -48,19 +47,6 @@ open class RadarMissile(type: EntityType<out RadarMissile>, level: Level) :
         mediumTrail()
         if (level().isClientSide) return
 
-        fun hasLineOfSight(from: Vec3, to: Vec3): Boolean {
-            val result = level().clip(
-                ClipContext(
-                    from,
-                    to,
-                    ClipContext.Block.COLLIDER,   // 检测有碰撞箱的方块
-                    ClipContext.Fluid.NONE,        // 忽略流体
-                    this                           // 射线追踪的执行者
-                )
-            )
-            return result.type == HitResult.Type.MISS  // MISS = 没有阻挡
-        }
-
         if((isLostTarget() || (getTargetUUID() == "none"))){
             val candidates = level().getEntitiesOfClass(
                 Entity::class.java,
@@ -72,7 +58,7 @@ open class RadarMissile(type: EntityType<out RadarMissile>, level: Level) :
                         && entity != owner?.vehicle                     // 排除发射者所在的载具
                         && !entity.getPassengers().contains(owner)      // 排除载着发射者的实体
                         && deltaMovement.angleTo(entity.boundingBox.center.subtract(boundingBox.center)) <= 45
-                        && hasLineOfSight(boundingBox.center,entity.boundingBox.center)
+                        && LineOfSightUtil.hasLineOfSight(level(), boundingBox.center, entity.boundingBox.center, this)
                         && entity !is EnderDragonPart
             }
             val nearest = candidates.minByOrNull { deltaMovement.angleTo(it.boundingBox.center.subtract(boundingBox.center)) }
@@ -94,7 +80,7 @@ open class RadarMissile(type: EntityType<out RadarMissile>, level: Level) :
             }
 
             if (getTargetUUID() != "none") {
-                if (!hasLineOfSight(boundingBox.center,entity.boundingBox.center) or (deltaMovement.angleTo(entity.boundingBox.center.subtract(boundingBox.center)) >= 120)){
+                if (!LineOfSightUtil.hasLineOfSight(level(), boundingBox.center, entity.boundingBox.center, this) or (deltaMovement.angleTo(entity.boundingBox.center.subtract(boundingBox.center)) >= 120)){
                     LOGGER.debug(Component.literal("丢失目标: ").append(entity.displayName).getString())
                     setLostTarget(true)
                     setTargetUuid("none")
