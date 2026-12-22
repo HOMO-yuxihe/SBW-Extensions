@@ -23,7 +23,7 @@
                     "Name": "weaponpreset.extensiontest.cannon.125.apfsds",
                     "Damage": 800,
                     "Velocity": 50,
-                    "AmmoType": ["superbwarfare:large_ap_shell"],
+                    "AmmoType": ["superbwarfare:large_shell_ap"],
                     "Icon": "extensiontest:textures/overlay/vehicle/weapon/icons/apfsds.png"
                 }
             }
