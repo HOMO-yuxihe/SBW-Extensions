@@ -60,6 +60,13 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     // 使用修理技能后修理时长内每刻触发；满血时跳过，避免无谓的同步
     @Unique
     private void extensiontest$repairTick(VehicleEntity vehicle) {
+        //检查载具的呼吸回血冷却以检测是否受到伤害
+        int cd=vehicle.getRepairCoolDown();
+        if(cd >= 1) {
+            //受伤打断修理
+            extensiontest$repairRemaining = 0;
+        }
+
         float current = vehicle.getHealth();
         float max = vehicle.getMaxHealth();
         if (current >= max) {
@@ -150,6 +157,9 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
         vehicle.setSubEngineHealth(SecondSkillConstants.COMPONENT_MAX_HEALTH);
         vehicle.setLeftWheelHealth(SecondSkillConstants.COMPONENT_MAX_HEALTH);
         vehicle.setRightWheelHealth(SecondSkillConstants.COMPONENT_MAX_HEALTH);
+
+        //触发呼吸回血
+        vehicle.setRepairCoolDown(0);
     }
 
     /**
