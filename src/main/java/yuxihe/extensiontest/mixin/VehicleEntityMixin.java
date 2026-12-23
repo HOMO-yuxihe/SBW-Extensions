@@ -1,7 +1,11 @@
 package yuxihe.extensiontest.mixin;
 
+import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile;
 import com.atsuishio.superbwarfare.entity.projectile.SmokeDecoyEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.tools.SeekTool;
+import com.mojang.logging.LogUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -9,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,6 +21,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import yuxihe.extensiontest.skill.ISecondSkillVehicle;
 import yuxihe.extensiontest.skill.SecondSkillConstants;
+import yuxihe.extensiontest.util.LineOfSightUtil;
+
+import java.util.List;
+
 
 /**
  * 载具端核心：模拟 SBW 的 hasDecoy()/releaseDecoy() 链路，把第二技能接进
@@ -60,6 +69,12 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     @Unique
     private int extensiontest$repairRemaining = 0;
 
+    @Unique
+    private int extensiontest$adsRemaining = 0;
+
+    @Unique
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void extensiontest$defineSyncedData(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
@@ -79,6 +94,30 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
                 current + SecondSkillConstants.REPAIR_AMOUNT,
                 0.0F,
                 max));
+    }
+
+    @Unique
+    private void extensiontest$adsTick(VehicleEntity vehicle) {
+        List<FastThrowableProjectile> candidates = vehicle.level().getEntitiesOfClass(
+                FastThrowableProjectile.class,
+                vehicle.getBoundingBox().inflate(SecondSkillConstants.ADS_RANGE * 2),
+                entity -> entity instanceof FastThrowableProjectile
+                        && vehicle.distanceTo(entity) <= SecondSkillConstants.ADS_RANGE
+                        && LineOfSightUtil.hasLineOfSight(vehicle,entity)
+                        && !SeekTool.IS_FRIENDLY.test(vehicle.getLastDriver(), entity.getOwner())
+        );
+        Component vehicleName = vehicle.getName();
+
+        for(FastThrowableProjectile entity : candidates) {
+            entity.setExplosionDamage(1);
+            entity.setExplosionRadius(5);
+            entity.setExplosionDestroy(false);
+            entity.causeExplode(entity.position());
+            entity.discard();
+            LOGGER.debug("{} 的主防拦截成功，弹射物: {}", vehicleName, entity.getName());
+        }
+
+        LOGGER.debug("{} 的主防生效", vehicleName);
     }
 
     // ---------------------------------------------------------------------
@@ -123,6 +162,10 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
             this.extensiontest$repairRemaining--;
             this.extensiontest$repairTick(self);
         }
+        if (this.extensiontest$adsRemaining > 0) {
+            this.extensiontest$adsRemaining--;
+            this.extensiontest$adsTick(self);
+        }
 
         boolean down = this.extensiontest$getSecondSkillInput();
         boolean justPressed = down && !this.extensiontest$secondSkillPrevInput;
@@ -146,17 +189,16 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     private void extensiontest$executeSecondSkill(VehicleEntity vehicle) {
         String type = vehicle.getPersistentData().getString(SecondSkillConstants.NBT_SKILL_TYPE);
         if (SecondSkillConstants.SKILL_DEFENSE.equalsIgnoreCase(type)) {
-            this.extensiontest$repairRemaining = 0;
             extensiontest$activeDefense(vehicle);
         } else {
             extensiontest$repair(vehicle);
-            this.extensiontest$repairRemaining = SecondSkillConstants.REPAIR_DURATION;
         }
     }
 
     /** 修理：直接回血，钳制到最大生命值。 */
     @Unique
     private void extensiontest$repair(VehicleEntity vehicle) {
+        this.extensiontest$repairRemaining = SecondSkillConstants.REPAIR_DURATION;
         //恢复车体血量
         vehicle.setHealth(Mth.clamp(
                 vehicle.getHealth() + SecondSkillConstants.FIRST_REPAIR_AMOUNT,
@@ -177,17 +219,7 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
      */
     @Unique
     private void extensiontest$activeDefense(VehicleEntity vehicle) {
-        if (!(vehicle.level() instanceof ServerLevel level)) {
-            return;
-        }
-        Vec3 base = vehicle.getTurretVector(1.0F);
-        for (int i = 0; i < 8; i++) {
-            SmokeDecoyEntity smoke = new SmokeDecoyEntity(level);
-            smoke.setPos(vehicle.getX(), vehicle.getY() + vehicle.getBbHeight(), vehicle.getZ());
-            smoke.decoyShoot(vehicle, base.yRot((-78.75F + 22.5F * i) * Mth.DEG_TO_RAD), 4.0F, 8.0F);
-            smoke.setDeltaMovement(smoke.getDeltaMovement().add(vehicle.getDeltaMovement()));
-            level.addFreshEntity(smoke);
-        }
+        this.extensiontest$adsRemaining = 200;
     }
 
     // ---------------------------------------------------------------------

@@ -24,6 +24,8 @@ public final class SecondSkillConstants {
     public static final String SKILL_REPAIR = "repair";
     public static final String SKILL_DEFENSE = "defense";
 
+    public static final float ADS_RANGE = 20;
+
     public static final float COMPONENT_MAX_HEALTH = 500.0F;
 
 
