@@ -51,6 +51,9 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     @Unique
     private int extensiontest$repairRemaining = 0;
 
+    @Unique
+    private boolean extensiontest$disableNaturalRepair = false;
+
     @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void extensiontest$defineSyncedData(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
@@ -62,9 +65,14 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     private void extensiontest$repairTick(VehicleEntity vehicle) {
         //检查载具的呼吸回血冷却以检测是否受到伤害
         int cd=vehicle.getRepairCoolDown();
-        if(cd >= 1) {
+        if(cd != 0) {
             //受伤打断修理
             extensiontest$repairRemaining = 0;
+        }
+
+        //禁用呼吸回血则还原原设置
+        if(extensiontest$disableNaturalRepair && extensiontest$repairRemaining == 0) {
+            vehicle.setRepairCoolDown(-1);
         }
 
         float current = vehicle.getHealth();
@@ -72,10 +80,9 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
         if (current >= max) {
             return;
         }
-        vehicle.setHealth(Mth.clamp(
-                current + SecondSkillConstants.REPAIR_AMOUNT,
-                0.0F,
-                max));
+
+        //使用原生治愈函数，避免负数血量导致BUG
+        vehicle.heal(SecondSkillConstants.REPAIR_AMOUNT);
     }
 
     // ---------------------------------------------------------------------
@@ -145,11 +152,18 @@ public abstract class VehicleEntityMixin implements ISecondSkillVehicle {
     /** 修理：直接回血，钳制到最大生命值。 */
     @Unique
     private void extensiontest$repair(VehicleEntity vehicle) {
+        //呼吸回血冷却为-1说明该载具禁用了呼吸回血，同步状态以便后续还原
+        //呼吸回血冷却为-1时载具正常状态下不会定义RepairAmount，此处不考虑该值对修理效率的影响
+        if(vehicle.getRepairCoolDown() == -1) {
+            extensiontest$disableNaturalRepair = true;
+        }
+        else {
+            extensiontest$disableNaturalRepair = false;
+        }
+
         //恢复车体血量
-        vehicle.setHealth(Mth.clamp(
-                vehicle.getHealth() + SecondSkillConstants.FIRST_REPAIR_AMOUNT,
-                0.0F,
-                vehicle.getMaxHealth()));
+        //使用原生Heal函数
+        vehicle.heal(SecondSkillConstants.FIRST_REPAIR_AMOUNT);
 
         //彻底修理所有模块
         vehicle.setTurretHealth(SecondSkillConstants.COMPONENT_MAX_HEALTH);
